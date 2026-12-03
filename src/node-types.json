@@ -64,6 +64,10 @@
             "named": true
           },
           {
+            "type": "syntaxhighlight",
+            "named": true
+          },
+          {
             "type": "template",
             "named": true
           },
@@ -141,6 +145,10 @@
           },
           {
             "type": "signature",
+            "named": true
+          },
+          {
+            "type": "syntaxhighlight",
             "named": true
           },
           {
@@ -244,6 +252,10 @@
         },
         {
           "type": "signature",
+          "named": true
+        },
+        {
+          "type": "syntaxhighlight",
           "named": true
         },
         {
@@ -475,6 +487,10 @@
           "named": true
         },
         {
+          "type": "syntaxhighlight",
+          "named": true
+        },
+        {
           "type": "table",
           "named": true
         },
@@ -578,6 +594,10 @@
         },
         {
           "type": "signature",
+          "named": true
+        },
+        {
+          "type": "syntaxhighlight",
           "named": true
         },
         {
@@ -1219,6 +1239,10 @@
             "named": true
           },
           {
+            "type": "syntaxhighlight",
+            "named": true
+          },
+          {
             "type": "template",
             "named": true
           },
@@ -1304,6 +1328,10 @@
         },
         {
           "type": "signature",
+          "named": true
+        },
+        {
+          "type": "syntaxhighlight",
           "named": true
         },
         {
@@ -1568,6 +1596,10 @@
         },
         {
           "type": "signature",
+          "named": true
+        },
+        {
+          "type": "syntaxhighlight",
           "named": true
         },
         {
@@ -2275,6 +2307,10 @@
         },
         {
           "type": "signature",
+          "named": true
+        },
+        {
+          "type": "syntaxhighlight",
           "named": true
         },
         {

@@ -56,3 +56,92 @@ print(1)
           (code_language)
           (code))
         (html_tag_name)))))
+
+================================================================================
+Inline syntaxhighlight in a paragraph
+================================================================================
+
+The following <syntaxhighlight lang="python" inline>lambda x: x * 2</syntaxhighlight> is in Python.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (section
+    (paragraph
+      (text)
+      (syntaxhighlight
+        (code_language)
+        (html_attribute
+          (html_attribute_name))
+        (code))
+      (text))))
+
+================================================================================
+Inline syntaxhighlight with attribute value followed by a wikilink
+================================================================================
+
+The following <syntaxhighlight lang="python" inline=1>lambda x: x * 2</syntaxhighlight> is a [[w:Lambda (programming)|lambda expression]] in Python.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (section
+    (paragraph
+      (text)
+      (syntaxhighlight
+        (code_language)
+        (html_attribute
+          (html_attribute_name)
+          (html_attribute_value))
+        (code))
+      (text)
+      (wikilink
+        (wikilink_page
+          (page_name_segment))
+        (page_name_segment))
+      (text))))
+
+================================================================================
+Inline syntaxhighlight with attributes before single-quoted lang
+================================================================================
+
+The following <syntaxhighlight inline lang='python'>lambda x: x * 2</syntaxhighlight> works.
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (section
+    (paragraph
+      (text)
+      (syntaxhighlight
+        (html_attribute
+          (html_attribute_name))
+        (code_language)
+        (code))
+      (text))))
+
+================================================================================
+Syntaxhighlight inside a definition list
+================================================================================
+
+; test
+: <syntaxhighlight lang="yaml">
+test: 1234
+</syntaxhighlight>
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (section
+    (definition_list
+      (definition_list_item
+        (list_marker)
+        (list_item_content
+          (text)))
+      (definition_data
+        (list_marker)
+        (list_item_content
+          (text)
+          (syntaxhighlight
+            (code_language)
+            (code)))))))
