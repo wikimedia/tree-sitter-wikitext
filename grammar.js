@@ -27,6 +27,9 @@ module.exports = grammar({
   extras: (_) => [/[ \t\r]/],
   conflicts: ($) => [
     [$.nowiki_tag_block, $.nowiki_inline_element],
+    // Standalone `<syntaxhighlight>` is a block element, while mid-line or list
+    // `<syntaxhighlight>` sits inside `_inline_content`; let GLR decide by what follows.
+    [$._syntaxhighlight_block, $._inline_content],
     // In a data cell, a newline after content may continue the cell (more block
     // content on the next line) or end it; let GLR decide by the next line (more
     // content vs. a `|`/`!`/`|}` delimiter).
@@ -57,7 +60,7 @@ module.exports = grammar({
         $.table,
         $.paragraph, // Must be low precedence
         $._blank_line, // Consumes blank lines separating blocks
-        $.syntaxhighlight,
+        $._syntaxhighlight_block,
         $.gallery,
       ),
     section: ($) =>
@@ -159,6 +162,7 @@ module.exports = grammar({
         $.entity,
         $.nowiki_inline_element, // <nowiki>content</nowiki> or <nowiki />
         $.math, // <math>…TeX…</math> — raw body, not wikitext
+        $.syntaxhighlight, // e.g. <syntaxhighlight lang="python" inline>…</syntaxhighlight>
         // Everything else
         $.text,
       ),
@@ -863,7 +867,6 @@ module.exports = grammar({
         $._list, // Block lists inside a tag, e.g. a `* {{harvnb}}` run in <ref> (A12)
         $.table, // Block table inside a tag, e.g. a `{|…|}` wrapped in a <div>
         $.gallery, // Block gallery inside a tag, e.g. `<center><gallery>…</gallery></center>`
-        $.syntaxhighlight, // e.g. `<div><syntaxhighlight>…</syntaxhighlight></div>`
         $._blank_line,
       ),
 
@@ -898,13 +901,34 @@ module.exports = grammar({
         ),
       ),
 
-    code_language: ($) => /[a-zA-Z0-9_-]+/, // e.g., python, javascript
+    code_language: ($) => /[a-zA-Z0-9_+#.-]+/, // e.g., python, javascript, c++, c#
+
+    _syntaxhighlight_block: ($) =>
+      prec.dynamic(
+        1,
+        seq($.syntaxhighlight, choice($._blank_line, $._newline, $._eof)),
+      ),
 
     syntaxhighlight: ($) =>
       seq(
         "<syntaxhighlight",
-        optional(seq("lang", "=", '"', $.code_language, '"')),
-        repeat($.html_attribute),
+        repeat(
+          choice(
+            prec(
+              1,
+              seq(
+                "lang",
+                "=",
+                choice(
+                  seq('"', optional($.code_language), '"'),
+                  seq("'", optional($.code_language), "'"),
+                  $.code_language,
+                ),
+              ),
+            ),
+            $.html_attribute,
+          ),
+        ),
         ">",
         optional(alias($._syntaxhighlight_content, $.code)),
         "</syntaxhighlight>",
