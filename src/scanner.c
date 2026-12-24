@@ -142,150 +142,6 @@ static bool is_allowed_html_tag(const char *tag_name) {
     return false;
 }
 
-static bool is_common_attribute(const char *attr_name) {
-    // Common attributes allowed on most tags
-    static const char *common_attrs[] = {
-        // HTML attributes
-        "id", "class", "style", "lang", "dir", "title", "tabindex",
-        // WAI-ARIA attributes
-        "aria-describedby", "aria-flowto", "aria-hidden", "aria-label",
-        "aria-labelledby", "aria-level", "aria-owns", "role",
-        // RDFa attributes
-        "about", "property", "resource", "datatype", "typeof",
-        // Microdata attributes
-        "itemid", "itemprop", "itemref", "itemscope", "itemtype", NULL};
-
-    for (int i = 0; common_attrs[i] != NULL; i++) {
-        if (strcmp(attr_name, common_attrs[i]) == 0) {
-            return true;
-        }
-    }
-    return false;
-}
-
-static bool is_allowed_tag_specific_attribute(const char *tag_name,
-                                              const char *attr_name) {
-    // Tag-specific attributes based on MediaWiki documentation
-
-    if (strcmp(tag_name, "blockquote") == 0 || strcmp(tag_name, "q") == 0) {
-        return strcmp(attr_name, "cite") == 0;
-    }
-
-    if (strcmp(tag_name, "br") == 0) {
-        return strcmp(attr_name, "clear") == 0;
-    }
-
-    if (strcmp(tag_name, "caption") == 0 || strcmp(tag_name, "div") == 0 ||
-        strcmp(tag_name, "p") == 0) {
-        return strcmp(attr_name, "align") == 0;
-    }
-
-    if (strcmp(tag_name, "col") == 0 || strcmp(tag_name, "colgroup") == 0) {
-        return strcmp(attr_name, "span") == 0;
-    }
-
-    if (strcmp(tag_name, "data") == 0) {
-        return strcmp(attr_name, "value") == 0;
-    }
-
-    if (strcmp(tag_name, "del") == 0 || strcmp(tag_name, "ins") == 0) {
-        return strcmp(attr_name, "cite") == 0 ||
-               strcmp(attr_name, "datetime") == 0;
-    }
-
-    if (strcmp(tag_name, "font") == 0) {
-        return strcmp(attr_name, "color") == 0 ||
-               strcmp(attr_name, "size") == 0 ||
-               strcmp(attr_name, "face") == 0;
-    }
-
-    if (strcmp(tag_name, "h1") == 0 || strcmp(tag_name, "h2") == 0 ||
-        strcmp(tag_name, "h3") == 0 || strcmp(tag_name, "h4") == 0 ||
-        strcmp(tag_name, "h5") == 0 || strcmp(tag_name, "h6") == 0) {
-        return strcmp(attr_name, "align") == 0;
-    }
-
-    if (strcmp(tag_name, "hr") == 0 || strcmp(tag_name, "pre") == 0) {
-        return strcmp(attr_name, "width") == 0;
-    }
-
-    if (strcmp(tag_name, "li") == 0) {
-        return strcmp(attr_name, "type") == 0 ||
-               strcmp(attr_name, "value") == 0;
-    }
-
-    if (strcmp(tag_name, "link") == 0) {
-        return strcmp(attr_name, "href") == 0 || strcmp(attr_name, "rel") == 0;
-    }
-
-    if (strcmp(tag_name, "meta") == 0) {
-        return strcmp(attr_name, "content") == 0;
-    }
-
-    if (strcmp(tag_name, "ol") == 0) {
-        return strcmp(attr_name, "type") == 0 ||
-               strcmp(attr_name, "start") == 0 ||
-               strcmp(attr_name, "reversed") == 0;
-    }
-
-    if (strcmp(tag_name, "table") == 0) {
-        return strcmp(attr_name, "summary") == 0 ||
-               strcmp(attr_name, "width") == 0 ||
-               strcmp(attr_name, "border") == 0 ||
-               strcmp(attr_name, "frame") == 0 ||
-               strcmp(attr_name, "rules") == 0 ||
-               strcmp(attr_name, "cellspacing") == 0 ||
-               strcmp(attr_name, "cellpadding") == 0 ||
-               strcmp(attr_name, "align") == 0 ||
-               strcmp(attr_name, "bgcolor") == 0;
-    }
-
-    if (strcmp(tag_name, "td") == 0 || strcmp(tag_name, "th") == 0) {
-        return strcmp(attr_name, "abbr") == 0 ||
-               strcmp(attr_name, "axis") == 0 ||
-               strcmp(attr_name, "headers") == 0 ||
-               strcmp(attr_name, "scope") == 0 ||
-               strcmp(attr_name, "rowspan") == 0 ||
-               strcmp(attr_name, "colspan") == 0 ||
-               strcmp(attr_name, "nowrap") == 0 ||
-               strcmp(attr_name, "width") == 0 ||
-               strcmp(attr_name, "height") == 0 ||
-               strcmp(attr_name, "bgcolor") == 0 ||
-               strcmp(attr_name, "align") == 0 ||
-               strcmp(attr_name, "valign") == 0;
-    }
-
-    if (strcmp(tag_name, "time") == 0) {
-        return strcmp(attr_name, "datetime") == 0;
-    }
-
-    if (strcmp(tag_name, "tr") == 0) {
-        return strcmp(attr_name, "bgcolor") == 0 ||
-               strcmp(attr_name, "align") == 0 ||
-               strcmp(attr_name, "valign") == 0;
-    }
-
-    if (strcmp(tag_name, "ul") == 0) {
-        return strcmp(attr_name, "type") == 0;
-    }
-    if (strcmp(tag_name, "ref") == 0) {
-        // Cite extension attributes for <ref>
-        return strcmp(attr_name, "name") == 0 ||
-               strcmp(attr_name, "group") == 0 ||
-               strcmp(attr_name, "follow") == 0 ||
-               strcmp(attr_name, "dir") == 0 ||
-               strcmp(attr_name, "extends") == 0;
-    }
-
-    if (strcmp(tag_name, "references") == 0) {
-        // Cite extension attributes for <references>
-        return strcmp(attr_name, "group") == 0 ||
-               strcmp(attr_name, "responsive") == 0;
-    }
-
-    return false;
-}
-
 static bool is_valid_attribute_name(const char *attr_name) {
     if (!attr_name || attr_name[0] == '\0') {
         return false;
@@ -309,8 +165,7 @@ static bool is_valid_attribute_name(const char *attr_name) {
     return true;
 }
 
-static bool parse_and_validate_attributes(TSLexer *lexer,
-                                           const char *tag_name) {
+static bool parse_and_validate_attributes(TSLexer *lexer) {
     while (lexer->lookahead && lexer->lookahead != '>' &&
            lexer->lookahead != '/') {
         // Skip whitespace
@@ -355,9 +210,10 @@ static bool parse_and_validate_attributes(TSLexer *lexer,
             return false;
         }
 
-        // Check if attribute is allowed for this tag
-        if (!is_common_attribute(attr_name) &&
-            !is_allowed_tag_specific_attribute(tag_name, attr_name)) {
+        // Preserve unlisted attributes in the syntax tree instead of trying
+        // to mirror MediaWiki's attribute allowlist. Keep rejecting event
+        // handlers, as covered by the invalid attribute corpus tests.
+        if (strncmp(attr_name, "on", 2) == 0) {
             return false;
         }
 
@@ -467,7 +323,7 @@ static bool is_valid_html_tag(Scanner *scanner, TSLexer *lexer,
 
     // For opening tags, validate attributes
     if (!is_closing) {
-        if (!parse_and_validate_attributes(lexer, tag_name)) {
+        if (!parse_and_validate_attributes(lexer)) {
             return false;
         }
     }
